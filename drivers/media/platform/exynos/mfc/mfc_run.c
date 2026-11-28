@@ -503,6 +503,11 @@ int mfc_run_enc_frame(struct mfc_ctx *ctx)
 		mfc_set_enc_stride(ctx);
 	}
 
+	if (mfc_check_vb_flag(src_mb, MFC_FLAG_ENC_SRC_FAKE)) {
+		enc->fake_src = 1;
+		mfc_debug(2, "src is fake\n");
+	}
+
 	index = src_mb->vb.vb2_buf.index;
 	mfc_set_enc_frame_buffer(ctx, src_mb, raw->num_planes);
 
@@ -559,8 +564,12 @@ int mfc_run_enc_last_frames(struct mfc_ctx *ctx)
 	raw = &ctx->raw_buf;
 
 	dst_mb = mfc_get_buf(ctx, &ctx->dst_buf_queue, MFC_BUF_SET_USED);
-	if (!dst_mb)
+	if (!dst_mb) {
 		mfc_debug(2, "no dst buffers set to zero\n");
+
+		if (mfc_get_enc_bframe(ctx))
+			mfc_info_ctx("B frame encoding doesn't have dst buffer\n");
+	}
 
 	mfc_debug(2, "Set address zero for all planes\n");
 	mfc_set_enc_frame_buffer(ctx, 0, raw->num_planes);

@@ -346,7 +346,7 @@ static int __mfc_enc_ctx_ready_set_bit(struct mfc_ctx *ctx, struct mfc_bits *dat
 
 	/* context is ready to encode remain frames */
 	else if (ctx->state == MFCINST_FINISHING &&
-		src_buf_queue_greater_than_0 && dst_buf_queue_greater_than_0)
+		dst_buf_queue_greater_than_0)
 		is_ready = 1;
 
 	if ((is_ready == 1) && (set == true)) {
